@@ -7,43 +7,43 @@
   },
   "photos": [
     {
-      "src": "/photos/photo-01.jpg",
+      "src": "photos/photo-01.jpg",
       "title": "26e70ad8cb0bfa5ec2da3fba03b73ec1"
     },
     {
-      "src": "/photos/photo-02.jpg",
+      "src": "photos/photo-02.jpg",
       "title": "37ce704b322a5bebcc7563cfe0385653"
     },
     {
-      "src": "/photos/photo-03.jpg",
+      "src": "photos/photo-03.jpg",
       "title": "62a14de742782c64147ae61eed9fed44"
     },
     {
-      "src": "/photos/photo-04.jpg",
+      "src": "photos/photo-04.jpg",
       "title": "452cf3cdfde943401556f9358ce132b8"
     },
     {
-      "src": "/photos/photo-05.jpg",
+      "src": "photos/photo-05.jpg",
       "title": "13407a90b041bb22fbe085a0febf464b"
     },
     {
-      "src": "/photos/photo-06.jpg",
+      "src": "photos/photo-06.jpg",
       "title": "98891f844589d879b9699be5db5d857a"
     },
     {
-      "src": "/photos/photo-07.jpg",
+      "src": "photos/photo-07.jpg",
       "title": "a66a3bcd399abf09a996131f508fa0a7"
     },
     {
-      "src": "/photos/photo-08.jpg",
+      "src": "photos/photo-08.jpg",
       "title": "ad20bcd9eb9dab2fb496a618ab0b31dc"
     },
     {
-      "src": "/photos/photo-09.jpg",
+      "src": "photos/photo-09.jpg",
       "title": "b340292053c74c3e50ea00b2713eeccb"
     },
     {
-      "src": "/photos/photo-10.jpg",
+      "src": "photos/photo-10.jpg",
       "title": "cea6dc06dfbc6c08e301642dbfeccf55"
     }
   ],

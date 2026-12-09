@@ -1,0 +1,97 @@
+name: Deploy Christmas Tree to GitHub Pages
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Assemble static site
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          rm -rf _site /tmp/three /tmp/mediapipe
+          mkdir -p _site
+
+          cp index.html app.bundle.js christmas.css custom-config.json hand-worker.bundle.js _site/
+          cp -R photos _site/photos
+          touch _site/.nojekyll
+
+          curl -fsSL --retry 4 --retry-all-errors \
+            https://registry.npmjs.org/three/-/three-0.187.0.tgz \
+            -o /tmp/three.tgz
+          mkdir -p /tmp/three
+          tar -xzf /tmp/three.tgz -C /tmp/three
+
+          while IFS= read -r file; do
+            mkdir -p "_site/vendor/three/$(dirname "$file")"
+            cp "/tmp/three/package/$file" "_site/vendor/three/$file"
+          done <<'THREE_FILES'
+          build/three.core.js
+          build/three.module.js
+          examples/jsm/controls/OrbitControls.js
+          examples/jsm/environments/RoomEnvironment.js
+          examples/jsm/postprocessing/EffectComposer.js
+          examples/jsm/postprocessing/MaskPass.js
+          examples/jsm/postprocessing/OutputPass.js
+          examples/jsm/postprocessing/Pass.js
+          examples/jsm/postprocessing/RenderPass.js
+          examples/jsm/postprocessing/ShaderPass.js
+          examples/jsm/postprocessing/UnrealBloomPass.js
+          examples/jsm/shaders/CopyShader.js
+          examples/jsm/shaders/LuminosityHighPassShader.js
+          examples/jsm/shaders/OutputShader.js
+          examples/jsm/utils/BufferGeometryUtils.js
+          THREE_FILES
+
+          curl -fsSL --retry 4 --retry-all-errors \
+            https://registry.npmmirror.com/@mediapipe/tasks-vision/-/tasks-vision-1.2.3.tgz \
+            -o /tmp/mediapipe.tgz
+          mkdir -p /tmp/mediapipe
+          tar -xzf /tmp/mediapipe.tgz -C /tmp/mediapipe
+          mkdir -p _site/vendor/mediapipe/wasm
+          cp /tmp/mediapipe/package/vision_bundle.mjs _site/vendor/mediapipe/
+          cp /tmp/mediapipe/package/wasm/vision_wasm_internal.js _site/vendor/mediapipe/wasm/
+          cp /tmp/mediapipe/package/wasm/vision_wasm_internal.wasm _site/vendor/mediapipe/wasm/
+          cp /tmp/mediapipe/package/wasm/vision_wasm_module_internal.js _site/vendor/mediapipe/wasm/
+          cp /tmp/mediapipe/package/wasm/vision_wasm_module_internal.wasm _site/vendor/mediapipe/wasm/
+
+          mkdir -p _site/public/models
+          curl -fL --retry 4 --retry-all-errors \
+            https://hf-mirror.com/litert-community/MediaPipe-HandLandmarker-Full/resolve/main/hand_landmarker.task \
+            -o _site/public/models/hand_landmarker.task
+
+          test -s _site/index.html
+          test -s _site/photos/photo-10.jpg
+          test -s _site/vendor/three/build/three.module.js
+          test -s _site/vendor/mediapipe/vision_bundle.mjs
+          test "$(stat -c%s _site/public/models/hand_landmarker.task)" -gt 1000000
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
